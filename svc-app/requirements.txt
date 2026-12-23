@@ -5,10 +5,10 @@
 # deps from these.
 stapel-core>=0.107.0,<0.108
 stapel-auth>=0.57.1,<0.58
-stapel-gdpr>=0.9.6,<0.10
+stapel-gdpr>=0.10.0,<0.11
 stapel-profiles>=0.24.0,<0.25
-stapel-notifications>=0.35.2,<0.36
-stapel-workspaces>=0.43.1,<0.44
+stapel-notifications>=0.36.1,<0.37
+stapel-workspaces>=0.44.0,<0.45
 stapel-billing>=0.29.1,<0.30
 stapel-cdn[images]>=0.35.0,<0.36
 stapel-translate>=0.9.1,<0.10
