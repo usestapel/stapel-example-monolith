@@ -115,8 +115,30 @@ CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "UTC"
 CELERY_TASK_DEFAULT_QUEUE = "app"
 
+# stapel-auth ships new sign-in surfaces off and does not mount the routes of a
+# disabled one. These are the doors this example has open; password sign-in and
+# the privileged APIs (admin, service keys, introspection) stay off until a
+# project asks for them. Codegen turns everything on (settings/codegen.py).
+STAPEL_AUTH = {
+    "AUTH_ANONYMOUS": True,
+    "AUTH_MAGIC_LINK_LOGIN": True,
+    "AUTH_OAUTH_LOGIN": True,
+    "AUTH_OAUTH_REGISTRATION": True,
+    "AUTH_PASSKEY_LOGIN": True,
+    "AUTH_PHONE_LOGIN": True,
+    "AUTH_PHONE_REGISTRATION": True,
+    "AUTH_QR_LOGIN": True,
+    "AUTH_SSO_LOGIN": True,
+    "AUTH_SSO_REGISTRATION": True,
+}
+
+# The example sells nothing, so it names no payment provider: left at the
+# default (Stripe) with no key, the boot fails with stapel_billing.E104. A
+# product that sells credits sets its provider and keys here.
+STAPEL_BILLING = {"PAYMENT_PROVIDER": None}
+
 # ─── Scheduled workers ─────────────────────────────────────────────────────
-# svc-app.yml runs a beat process, so every module that owns a periodic job
+# svc-app.yml runs a worker and a beat process, so every module that owns a periodic job
 # has to be represented here or the job simply never runs — silently. Each
 # module publishes its own schedule as a function instead of a snippet to
 # copy: the names, the tasks and the crontabs move with the library, and a
@@ -134,7 +156,15 @@ CELERY_TASK_DEFAULT_QUEUE = "app"
 from stapel_billing.tasks import get_billing_beat_schedule  # noqa: E402
 from stapel_gdpr.tasks import get_gdpr_beat_schedule  # noqa: E402
 
+from config.cdn_beat import get_project_cdn_beat_schedule  # noqa: E402
+
+# Off until `manage.py cdn_claims_gate` passes (README, "CDN media").
+CDN_SWEEP_UNCLAIMED_ENABLED = (
+    os.getenv("CDN_SWEEP_UNCLAIMED_ENABLED", "false").lower() == "true"
+)
+
 CELERY_BEAT_SCHEDULE = {
+    **get_project_cdn_beat_schedule(sweep_enabled=CDN_SWEEP_UNCLAIMED_ENABLED),
     **get_gdpr_beat_schedule(),
     **get_billing_beat_schedule(),
 }

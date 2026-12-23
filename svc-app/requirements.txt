@@ -3,16 +3,16 @@
 # Stapel framework — PyPI ranges (the way any user installs it). This service
 # hosts every feature module in one INSTALLED_APPS; pip resolves inter-package
 # deps from these.
-stapel-core>=0.99.5,<0.100
-stapel-auth>=0.54.0,<0.55
-stapel-gdpr>=0.9.4,<0.10
-stapel-profiles>=0.23.3,<0.24
-stapel-notifications>=0.31.1,<0.32
-stapel-workspaces>=0.38.1,<0.39
-stapel-billing>=0.25.1,<0.26
-stapel-cdn>=0.31.2,<0.32
+stapel-core>=0.107.0,<0.108
+stapel-auth>=0.57.1,<0.58
+stapel-gdpr>=0.9.6,<0.10
+stapel-profiles>=0.24.0,<0.25
+stapel-notifications>=0.35.2,<0.36
+stapel-workspaces>=0.43.1,<0.44
+stapel-billing>=0.29.1,<0.30
+stapel-cdn[images]>=0.35.0,<0.36
 stapel-translate>=0.9.1,<0.10
-stapel-categories>=0.25.3,<0.26
+stapel-categories>=0.26.1,<0.27
 
 # Service runtime + framework deps (pulled in transitively too; pinned here
 # for the image build).
@@ -40,6 +40,6 @@ pytest-django>=4.7
 # everything above — CI's codegen-check job installs only from this file, so if
 # it's missing here the generator can't run there even though it runs fine
 # against a local dev checkout that happens to have it installed already.
-stapel-tools>=0.86.0,<0.87
+stapel-tools>=0.92.1,<0.93
 
 # Add service-specific dependencies below.

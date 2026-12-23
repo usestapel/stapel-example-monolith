@@ -21,7 +21,7 @@ cross-module communication uses the in-process bus backend instead of NATS.
 │   │   └── settings/codegen.py  # hermetic sqlite instance for schema emission
 │   ├── apps/app/               # the project's own app (regular apps/ package)
 │   └── requirements.txt        # all stapel modules (pip, PyPI ranges)
-└── svc-app.yml                 # app + celery + beat + healthcheck
+└── svc-app.yml                 # app + celery worker + beat + healthcheck
 ```
 
 URL layout (module paths match the microservices deployment, so a project
@@ -42,6 +42,41 @@ docker compose up -d
 docker compose run --rm svc-app python manage.py migrate
 ```
 
+Images need the system libvips (the Dockerfile installs it; on a host,
+`apt install libvips-dev` or `brew install vips`).
+
+Sign-in methods are opened in `STAPEL_AUTH` in `config/settings/base.py`; the
+libraries mount nothing for a disabled one. Password sign-in and the admin,
+service-key and introspection APIs are off. The example sells nothing
+(`STAPEL_BILLING["PAYMENT_PROVIDER"] = None`). With `DEBUG=False`, set
+`FRONTEND_URL`.
+
+## CDN media
+
+stapel-cdn counts references. An upload nobody claims for 48 h is deleted, row
+and file, by the `sweep_unclaimed` job. Models that store refs claim them
+through `CdnRefField` (here: profile avatars, category and feature icons). The
+beat schedule (`config/cdn_beat.py`) always runs the claim reconcile and the
+retry of unprocessed images; the sweep is **off** by default.
+
+Turn the sweep on in this order:
+
+1. Deploy and migrate. `bootstrap.sh` runs the gate and warns if it fails.
+2. Run the gate: `python manage.py cdn_claims_gate` (or `make cdn-claims-gate`).
+   It runs `cdn_claims_sync` twice (the second pass must be measured and report
+   `added: 0`), then `cdn_claims_audit`, which must have no hit. A column that
+   holds refs for another reason is exempted by name, with a reason, in
+   `CDN_EXEMPT_FIELDS` or `STAPEL_CDN_CLAIMS["EXEMPT_FIELDS"]`; the gate prints
+   every exemption.
+3. Only if it exits 0: set `CDN_SWEEP_UNCLAIMED_ENABLED=true` and restart beat.
+
+While the sweep is off, `check` warns `stapel_cdn.tasks.W013`; that is
+intended. The gate ends with a dry-run count of what a sweep 49 h from now would
+reap. It is information only: any freshly abandoned upload appears in it.
+
+The audit samples the newest rows of each table, so it cannot vouch for older
+rows or for refs stored outside Django.
+
 ## Codegen source (frontend pipeline)
 
 This monolith doubles as the **all-modules codegen source** (docs/done/flow-system-v1.md
@@ -55,11 +90,14 @@ make codegen-check    # drift gate: regenerate + diff (red CI on divergence)
 ```
 
 - `codegen/generated/schema.json` — unified OpenAPI for all modules
-  (identical to the runtime `/schema/`).
+  (the runtime `/schema/`, plus the surfaces a deployment keeps closed).
 - `codegen/generated/flows.json` — `generate_flow_docs` machine artifact.
 - `codegen/generated/errors.json` — `generate_error_keys` registry.
 - `codegen/generated/features/` — localized Gherkin bundles (en, ru); a
   byte-stable, deterministic emission, committed as an artifact.
+
+Codegen turns every stapel-auth surface on (`settings/codegen.py`), so the
+aggregate is complete; the runtime `/schema/` lists only what is opened.
 
 The encoding is byte-stable, so a no-op regen is a no-op diff (that is what
 `make codegen-check` and `.github/workflows/codegen.yml` enforce). Each
@@ -75,6 +113,7 @@ Downstream: `stapel-react`'s `pnpm gen:api` reads this `schema.json` and runs
 
 ```bash
 cd svc-app && python -m pytest          # runs against the compose postgres
+TEST_DB=sqlite python -m pytest         # no database server needed
 python manage.py check                  # boots the full all-modules INSTALLED_APPS
 ```
 

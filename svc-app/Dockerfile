@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client libvips-dev && rm -rf /var/lib/apt/lists/*
 COPY svc-app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 # stapel_core is vendored as a git submodule at the project root

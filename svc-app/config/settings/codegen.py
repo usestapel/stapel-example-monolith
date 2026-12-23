@@ -46,3 +46,16 @@ CACHES = {
         "LOCATION": "stapel-codegen",
     }
 }
+
+# The aggregate describes every surface the libraries can serve, so the typed
+# client is complete whichever of them a deployment opens.
+STAPEL_AUTH = {
+    **STAPEL_AUTH,  # noqa: F405
+    "AUTH_ADMIN_API": True,
+    "AUTH_LEGACY_TOKEN_LOGIN": True,
+    "AUTH_LOGIN_GRANT": True,
+    "AUTH_PASSWORD_LOGIN": True,
+    "AUTH_PASSWORD_REGISTRATION": True,
+    "AUTH_SERVICE_API_KEYS": True,
+    "AUTH_TOKEN_INTROSPECTION": True,
+}

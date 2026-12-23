@@ -600,6 +600,34 @@
     "owner": "stapel_auth"
   },
   {
+    "code": "error.400.idempotency_key_invalid",
+    "status": 400,
+    "params": [],
+    "remediation": "bug",
+    "en": "An idempotency key of up to 255 characters is required",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.400.image_not_sanitizable",
+    "status": 400,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "This image could not be processed safely; try re-exporting it",
+    "owner": "stapel_cdn"
+  },
+  {
+    "code": "error.400.image_too_many_pixels",
+    "status": 400,
+    "params": [
+      "width",
+      "height",
+      "max"
+    ],
+    "remediation": "fix_input",
+    "en": "This image has too many pixels ({width}x{height}; the maximum is {max} pixels)",
+    "owner": "stapel_cdn"
+  },
+  {
     "code": "error.400.image_type_required",
     "status": 400,
     "params": [],
@@ -690,6 +718,24 @@
     "owner": "stapel_cdn"
   },
   {
+    "code": "error.400.invalid_invitation_phone",
+    "status": 400,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "Not a valid international phone number",
+    "owner": "stapel_workspaces"
+  },
+  {
+    "code": "error.400.invalid_locale",
+    "status": 400,
+    "params": [
+      "locale"
+    ],
+    "remediation": "fix_input",
+    "en": "Not a BCP 47 language tag: {locale}.",
+    "owner": "stapel_notifications"
+  },
+  {
     "code": "error.400.invalid_method",
     "status": 400,
     "params": [],
@@ -746,6 +792,14 @@
     "owner": "stapel_workspaces"
   },
   {
+    "code": "error.400.invalid_quiet_hours",
+    "status": 400,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "Quiet hours need a start and an end time in HH:MM format.",
+    "owner": "stapel_notifications"
+  },
+  {
     "code": "error.400.invalid_redirect_url",
     "status": 400,
     "params": [],
@@ -768,6 +822,16 @@
     "remediation": "contact_support",
     "en": "Invalid Stripe webhook signature",
     "owner": "stapel_billing"
+  },
+  {
+    "code": "error.400.invalid_timezone",
+    "status": 400,
+    "params": [
+      "timezone"
+    ],
+    "remediation": "fix_input",
+    "en": "Unknown time zone: {timezone}.",
+    "owner": "stapel_notifications"
   },
   {
     "code": "error.400.invalid_webhook_payload",
@@ -834,6 +898,14 @@
     "owner": "stapel_cdn"
   },
   {
+    "code": "error.400.mock_outcome_invalid",
+    "status": 400,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "Unknown mock payment outcome",
+    "owner": "stapel_billing"
+  },
+  {
     "code": "error.400.no_current_value",
     "status": 400,
     "params": [],
@@ -872,6 +944,16 @@
     "remediation": "fix_input",
     "en": "This value is already registered or reserved.",
     "owner": "stapel_auth"
+  },
+  {
+    "code": "error.400.notification_category_mandatory",
+    "status": 400,
+    "params": [
+      "category"
+    ],
+    "remediation": "fix_input",
+    "en": "Notifications of the category {category} cannot be switched off.",
+    "owner": "stapel_notifications"
   },
   {
     "code": "error.400.oauth_failed",
@@ -920,6 +1002,56 @@
     "remediation": "fix_input",
     "en": "Password fields didn't match",
     "owner": "stapel_auth"
+  },
+  {
+    "code": "error.400.payload_too_large",
+    "status": 400,
+    "params": [
+      "limit"
+    ],
+    "remediation": "fix_input",
+    "en": "The attached data is too large (limit {limit} bytes)",
+    "owner": "stapel_workspaces"
+  },
+  {
+    "code": "error.400.payment_items_invalid",
+    "status": 400,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "The payment must name between 1 and 50 distinct items",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.400.payment_items_mixed",
+    "status": 400,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "These items belong to different recipients or currencies and cannot be paid together",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.400.payment_items_single_only",
+    "status": 400,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "One of these items can only be paid for on its own",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.400.payment_method_unavailable",
+    "status": 400,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "This payment method is not available for this recipient",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.400.phone_invitations_disabled",
+    "status": 400,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "Invitations by phone number are not available here",
+    "owner": "stapel_workspaces"
   },
   {
     "code": "error.400.phone_required",
@@ -983,6 +1115,22 @@
     "params": [],
     "remediation": "contact_support",
     "en": "Redirect URL not provided and no fallback configured",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.400.reference_type_unknown",
+    "status": 400,
+    "params": [],
+    "remediation": "bug",
+    "en": "This kind of item cannot be paid for here",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.400.settlement_status_invalid",
+    "status": 400,
+    "params": [],
+    "remediation": "bug",
+    "en": "Unknown settlement status",
     "owner": "stapel_billing"
   },
   {
@@ -1122,6 +1270,27 @@
     "remediation": "fix_input",
     "en": "Language {language} is not configured here",
     "owner": "stapel_translate"
+  },
+  {
+    "code": "error.400.unknown_category_channel",
+    "status": 400,
+    "params": [
+      "category",
+      "channel"
+    ],
+    "remediation": "fix_input",
+    "en": "The category {category} is not delivered on the channel {channel}.",
+    "owner": "stapel_notifications"
+  },
+  {
+    "code": "error.400.unknown_notification_category",
+    "status": 400,
+    "params": [
+      "category"
+    ],
+    "remediation": "fix_input",
+    "en": "Unknown notification category: {category}.",
+    "owner": "stapel_notifications"
   },
   {
     "code": "error.400.unknown_staff_role",
@@ -1326,6 +1495,22 @@
     "owner": "stapel_profiles"
   },
   {
+    "code": "error.403.delegation_scope",
+    "status": 403,
+    "params": [],
+    "remediation": "bug",
+    "en": "This delegated access does not cover this request",
+    "owner": "stapel_core"
+  },
+  {
+    "code": "error.403.first_party_session_required",
+    "status": 403,
+    "params": [],
+    "remediation": "reauthenticate",
+    "en": "Connected applications can be managed only from your own signed-in session, not by a connected application.",
+    "owner": "stapel_auth"
+  },
+  {
     "code": "error.403.forbidden",
     "status": 403,
     "params": [],
@@ -1440,6 +1625,14 @@
     "remediation": "reauthenticate",
     "en": "A password change is required before this account can sign in. Complete the forced password change first.",
     "owner": "stapel_auth"
+  },
+  {
+    "code": "error.403.payments_forbidden",
+    "status": 403,
+    "params": [],
+    "remediation": "contact_support",
+    "en": "You cannot view or manage these payments",
+    "owner": "stapel_billing"
   },
   {
     "code": "error.403.privileged_account",
@@ -1606,6 +1799,22 @@
     "owner": "stapel_workspaces"
   },
   {
+    "code": "error.404.join_code_not_found",
+    "status": 404,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "No workspace has this join code",
+    "owner": "stapel_workspaces"
+  },
+  {
+    "code": "error.404.join_request_not_found",
+    "status": 404,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "Join request not found",
+    "owner": "stapel_workspaces"
+  },
+  {
     "code": "error.404.media_not_found",
     "status": 404,
     "params": [],
@@ -1652,6 +1861,14 @@
     "remediation": "retry",
     "en": "Passkey not found.",
     "owner": "stapel_auth"
+  },
+  {
+    "code": "error.404.payment_not_found",
+    "status": 404,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "Payment not found",
+    "owner": "stapel_billing"
   },
   {
     "code": "error.404.profile_not_found",
@@ -1841,6 +2058,38 @@
     "owner": "stapel_gdpr"
   },
   {
+    "code": "error.409.idempotency_key_reused",
+    "status": 409,
+    "params": [],
+    "remediation": "bug",
+    "en": "This idempotency key was already used for a different request",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.409.invitation_requires_phone_sign_in",
+    "status": 409,
+    "params": [],
+    "remediation": "reauthenticate",
+    "en": "This invitation was sent to a phone number — sign in with that number to accept it",
+    "owner": "stapel_workspaces"
+  },
+  {
+    "code": "error.409.join_request_not_pending",
+    "status": 409,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "This join request has already been decided or withdrawn",
+    "owner": "stapel_workspaces"
+  },
+  {
+    "code": "error.409.join_request_pending",
+    "status": 409,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "You already have a join request waiting for a decision here",
+    "owner": "stapel_workspaces"
+  },
+  {
     "code": "error.409.no_billing_account",
     "status": 409,
     "params": [],
@@ -1873,6 +2122,38 @@
     "owner": "stapel_auth"
   },
   {
+    "code": "error.409.payment_amount_changed",
+    "status": 409,
+    "params": [],
+    "remediation": "verify",
+    "en": "The amount due has changed; confirm the new amount",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.409.payment_not_refundable",
+    "status": 409,
+    "params": [],
+    "remediation": "verify",
+    "en": "Only a succeeded payment can be refunded",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.409.payment_not_submitted",
+    "status": 409,
+    "params": [],
+    "remediation": "wait_and_retry",
+    "en": "The payment has not reached the provider yet",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.409.payments_unavailable",
+    "status": 409,
+    "params": [],
+    "remediation": "contact_support",
+    "en": "Online payment is not available for this recipient",
+    "owner": "stapel_billing"
+  },
+  {
     "code": "error.409.phone_reserved",
     "status": 409,
     "params": [],
@@ -1889,12 +2170,36 @@
     "owner": "stapel_auth"
   },
   {
+    "code": "error.409.plan_not_purchasable",
+    "status": 409,
+    "params": [],
+    "remediation": "verify",
+    "en": "This plan cannot be bought right now",
+    "owner": "stapel_billing"
+  },
+  {
     "code": "error.409.qr_account_conflict",
     "status": 409,
     "params": [],
     "remediation": "reauthenticate",
     "en": "A different account is already signed in on this device.",
     "owner": "stapel_auth"
+  },
+  {
+    "code": "error.409.reference_not_payable",
+    "status": 409,
+    "params": [],
+    "remediation": "verify",
+    "en": "One or more items cannot be paid right now",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.409.refund_amount_invalid",
+    "status": 409,
+    "params": [],
+    "remediation": "fix_input",
+    "en": "The refund amount exceeds what can still be refunded",
+    "owner": "stapel_billing"
   },
   {
     "code": "error.409.sso_org_slug_taken",
@@ -2140,6 +2445,22 @@
     "owner": "stapel_auth"
   },
   {
+    "code": "error.501.credit_purchases_disabled",
+    "status": 501,
+    "params": [],
+    "remediation": "contact_support",
+    "en": "Credits cannot be bought on this service",
+    "owner": "stapel_billing"
+  },
+  {
+    "code": "error.502.payment_provider_unavailable",
+    "status": 502,
+    "params": [],
+    "remediation": "retry",
+    "en": "The payment provider did not answer; retry with the same idempotency key",
+    "owner": "stapel_billing"
+  },
+  {
     "code": "error.502.translate.provider_unavailable",
     "status": 502,
     "params": [],
@@ -2190,6 +2511,14 @@
     "owner": "stapel_cdn"
   },
   {
+    "code": "error.503.image_sanitizer_busy",
+    "status": 503,
+    "params": [],
+    "remediation": "retry",
+    "en": "Image processing is busy, please retry shortly",
+    "owner": "stapel_cdn"
+  },
+  {
     "code": "error.503.mandate_unavailable",
     "status": 503,
     "params": [],
@@ -2212,6 +2541,14 @@
     "remediation": "wait_and_retry",
     "en": "The profiles service is unavailable; try again later",
     "owner": "stapel_workspaces"
+  },
+  {
+    "code": "error.503.quote_unavailable",
+    "status": 503,
+    "params": [],
+    "remediation": "wait_and_retry",
+    "en": "The amount due could not be determined right now",
+    "owner": "stapel_billing"
   },
   {
     "code": "error.503.translate.unavailable",
