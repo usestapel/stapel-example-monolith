@@ -45,9 +45,11 @@ docker compose run --rm svc-app python manage.py migrate
 Images need the system libvips (the Dockerfile installs it; on a host,
 `apt install libvips-dev` or `brew install vips`).
 
-Sign-in methods are opened in `STAPEL_AUTH` in `config/settings/base.py`; the
-libraries mount nothing for a disabled one. Password sign-in and the admin,
-service-key and introspection APIs are off. The example sells nothing
+Auth surfaces are opened in `STAPEL_AUTH` in `config/settings/base.py`; the
+libraries mount nothing for a disabled one. Password sign-in is off. The admin,
+service-key and token-introspection APIs are on, each switched by the env var of
+the same name (`AUTH_ADMIN_API`, `AUTH_SERVICE_API_KEYS`,
+`AUTH_TOKEN_INTROSPECTION`). The example sells nothing
 (`STAPEL_BILLING["PAYMENT_PROVIDER"] = None`). With `DEBUG=False`, set
 `FRONTEND_URL`.
 
@@ -59,23 +61,28 @@ through `CdnRefField` (here: profile avatars, category and feature icons). The
 beat schedule (`config/cdn_beat.py`) always runs the claim reconcile and the
 retry of unprocessed images; the sweep is **off** by default.
 
-Turn the sweep on in this order:
+Deploy and migrate first (`bootstrap.sh` runs the gate and warns if it fails).
+The gate is `python manage.py cdn_claims_gate` (or `make cdn-claims-gate`), and
+the sweep is turned on in exactly this order:
 
-1. Deploy and migrate. `bootstrap.sh` runs the gate and warns if it fails.
-2. Run the gate: `python manage.py cdn_claims_gate` (or `make cdn-claims-gate`).
-   It runs `cdn_claims_sync` twice (the second pass must be measured and report
-   `added: 0`), then `cdn_claims_audit`, which must have no hit. A column that
-   holds refs for another reason is exempted by name, with a reason, in
-   `CDN_EXEMPT_FIELDS` or `STAPEL_CDN_CLAIMS["EXEMPT_FIELDS"]`; the gate prints
-   every exemption.
-3. Only if it exits 0: set `CDN_SWEEP_UNCLAIMED_ENABLED=true` and restart beat.
+1. `cdn_claims_sync` runs twice. The second pass must report `measured: true`
+   and `added: 0`, with no failed publish.
+2. `cdn_claims_audit` runs over every model (the newest 500 rows of each). It
+   must have no hit and skip no model. The only exceptions are columns exempted
+   by name, with a reason, in `CDN_EXEMPT_FIELDS` or
+   `STAPEL_CDN_CLAIMS["EXEMPT_FIELDS"]`; the gate prints every one.
+3. Only if the gate exits 0: set `CDN_SWEEP_UNCLAIMED_ENABLED=true` and restart
+   beat.
+
+The gate also prints `cdn_sweep_unclaimed --dry-run --as-of +49h`, the number of
+rows a sweep 49 h from now would reap. That probe is informational and never
+fails the gate: any freshly abandoned upload appears in it.
 
 While the sweep is off, `check` warns `stapel_cdn.tasks.W013`; that is
-intended. The gate ends with a dry-run count of what a sweep 49 h from now would
-reap. It is information only: any freshly abandoned upload appears in it.
+intended.
 
-The audit samples the newest rows of each table, so it cannot vouch for older
-rows or for refs stored outside Django.
+The audit cannot vouch for rows older than its sample or for refs stored
+outside Django.
 
 ## Codegen source (frontend pipeline)
 
