@@ -77,3 +77,11 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: config.settings.test
         run: python -m pytest
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the service image (build only, nothing runs)
+        run: docker build -f svc-app/Dockerfile -t stapel-example-monolith:ci .

@@ -115,11 +115,22 @@ CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "UTC"
 CELERY_TASK_DEFAULT_QUEUE = "app"
 
-# stapel-auth ships new sign-in surfaces off and does not mount the routes of a
-# disabled one. These are the doors this example has open; password sign-in and
-# the privileged APIs (admin, service keys, introspection) stay off until a
-# project asks for them. Codegen turns everything on (settings/codegen.py).
+# stapel-auth mounts nothing for a surface that is off, and ships them off.
+# These are the ones this example has open; password sign-in stays off. Codegen
+# turns everything on (settings/codegen.py).
 STAPEL_AUTH = {
+    # Privileged APIs, one axis each. admin-users (staff or a service API
+    # key), admin audit and staff roles (staff).
+    "AUTH_ADMIN_API": os.getenv("AUTH_ADMIN_API", "true").lower() == "true",
+    # Staff only: CRUD of the keys other services send as X-API-KEY.
+    "AUTH_SERVICE_API_KEYS": (
+        os.getenv("AUTH_SERVICE_API_KEYS", "true").lower() == "true"
+    ),
+    # POST oauth2/introspect/; the caller presents one of those keys.
+    "AUTH_TOKEN_INTROSPECTION": (
+        os.getenv("AUTH_TOKEN_INTROSPECTION", "true").lower() == "true"
+    ),
+    # Sign-in methods.
     "AUTH_ANONYMOUS": True,
     "AUTH_MAGIC_LINK_LOGIN": True,
     "AUTH_OAUTH_LOGIN": True,
