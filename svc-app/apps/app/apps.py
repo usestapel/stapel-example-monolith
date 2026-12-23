@@ -18,6 +18,21 @@ class AppConfig(AppConfig):
 
     def ready(self):
         _unpoison_spectacular_settings_cache()
+        _reload_library_settings()
+
+
+def _reload_library_settings():
+    """Drop ``STAPEL_*`` values cached while settings were still loading.
+
+    Importing ``stapel_core.django`` (line one of settings/base.py) makes DRF
+    read the settings before the module has finished, and every value a beat
+    helper reads in that window is cached from the library default, ignoring
+    ``STAPEL_BILLING`` / ``STAPEL_CDN`` as written here.
+    """
+    from stapel_core.conf import registered_settings
+
+    for library_settings in registered_settings():
+        library_settings.reload()
 
 
 def _unpoison_spectacular_settings_cache():

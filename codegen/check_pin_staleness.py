@@ -37,7 +37,7 @@ REQUIREMENTS = Path(__file__).resolve().parent.parent / "svc-app" / "requirement
 
 # Matches lines like: stapel-auth>=0.19,<0.20
 PIN_RE = re.compile(
-    r"^(stapel-[a-z0-9-]+)>=(\d+)\.(\d+)(?:\.(\d+))?,<(\d+)\.(\d+)\s*$"
+    r"^(stapel-[a-z0-9-]+)(?:\[[a-z0-9,_-]+\])?>=(\d+)\.(\d+)(?:\.(\d+))?,<(\d+)\.(\d+)\s*$"
 )
 
 

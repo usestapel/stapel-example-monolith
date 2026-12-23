@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: stapel
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: stapel_app
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U stapel" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: stapel
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_DB: stapel_app
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: svc-app/requirements.txt
+
+      - name: Install libvips (stapel-cdn image path)
+        run: sudo apt-get update && sudo apt-get install -y libvips-dev
+
+      - name: Install the monolith (all stapel modules, from PyPI)
+        run: pip install -r svc-app/requirements.txt
+
+      - name: Lint
+        run: |
+          pip install ruff --quiet
+          ruff check . --select E,F,W --ignore E501
+
+      - name: manage.py check
+        working-directory: svc-app
+        run: python manage.py check
+
+      - name: manage.py check (production settings)
+        working-directory: svc-app
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          SECRET_KEY: ci-only-4f9c2a7e1b8d6035c4a9e2f7b1d80365aa17
+          JWT_SECRET_KEY: ci-only-9b31e6d04a7c2f58e1b6093d7ac4f28511cd
+          FRONTEND_URL: https://app.example.com
+        run: python manage.py check
+
+      - name: Migrate a fresh database
+        working-directory: svc-app
+        run: python manage.py migrate --noinput
+
+      - name: CDN claims gate
+        run: make cdn-claims-gate PYTHON=python
+
+      - name: Tests
+        working-directory: svc-app
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+        run: python -m pytest

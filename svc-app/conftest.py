@@ -6,14 +6,26 @@ from tests.harness import drain_outbox as _drain_outbox
 
 @pytest.fixture(autouse=True)
 def _reset_comm_registries():
-    """Isolate action subscribers between tests (the registry is process-global)."""
+    """Isolate comm registrations a test adds (the registries are process-global).
+
+    Restored rather than cleared: the libraries register their subscribers and
+    Functions once, at app start-up, and cross-module tests need them.
+    """
     from stapel_core.comm import action_registry, function_registry
 
-    action_registry.clear()
-    function_registry.clear()
+    saved = [
+        (registry, {
+            name: {k: list(v) if isinstance(v, list) else v for k, v in value.items()}
+            for name, value in vars(registry).items()
+            if isinstance(value, dict)
+        })
+        for registry in (action_registry, function_registry)
+    ]
     yield
-    action_registry.clear()
-    function_registry.clear()
+    for registry, state in saved:
+        for name, value in state.items():
+            getattr(registry, name).clear()
+            getattr(registry, name).update(value)
 
 
 @pytest.fixture(autouse=True)

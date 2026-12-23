@@ -42,6 +42,9 @@ jobs:
           cache: pip
           cache-dependency-path: svc-app/requirements.txt
 
+      - name: Install libvips (stapel-cdn image path)
+        run: sudo apt-get update && sudo apt-get install -y libvips-dev
+
       - name: Install the monolith (all stapel modules, from PyPI)
         run: pip install -r svc-app/requirements.txt
 

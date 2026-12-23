@@ -6,7 +6,7 @@
 PYTHON ?= /Users/apple/Projects/stapel/.venv/bin/python
 GEN_DIR := codegen/generated
 
-.PHONY: codegen codegen-check pin-staleness-check
+.PHONY: codegen codegen-check pin-staleness-check cdn-claims-gate
 
 # Regenerate the committed backend artifacts.
 codegen:
@@ -49,3 +49,8 @@ codegen-check:
 # pypi.org; no venv/install required.
 pin-staleness-check:
 	python3 codegen/check_pin_staleness.py
+
+# Deploy gate for the unclaimed-media sweep (README, "CDN media"). Runs against
+# the database the current DJANGO_SETTINGS_MODULE points at.
+cdn-claims-gate:
+	cd svc-app && $(PYTHON) manage.py cdn_claims_gate
